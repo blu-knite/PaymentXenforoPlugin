@@ -5,4 +5,5 @@
   <route route_type="public" route_prefix="community-membership" controller="TargetCS\CommunityDonate:Membership" context="forums"/>
   <route route_type="public" route_prefix="community-webhook" controller="TargetCS\CommunityDonate:Webhook" context="forums"/>
   <route route_type="admin" route_prefix="targetcs-membership" controller="TargetCS\CommunityDonate:MembershipOrders"/>
+  <route route_type="admin" route_prefix="targetcs-notifications" controller="TargetCS\CommunityDonate:Notifications"/>
 </routes>

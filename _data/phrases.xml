@@ -33,4 +33,7 @@
  <phrase title="option_explain.targetCsDonateStripeSecretKey" version_id="1080000" version_string="1.8.0"><![CDATA[Starts with sk_test_ or sk_live_. Used to create Checkout sessions.]]></phrase>
  <phrase title="option.targetCsDonateStripeWebhookSecret" version_id="1080000" version_string="1.8.0"><![CDATA[Stripe webhook signing secret]]></phrase>
  <phrase title="option_explain.targetCsDonateStripeWebhookSecret" version_id="1080000" version_string="1.8.0"><![CDATA[Starts with whsec_. Webhook URL: {board}/community-webhook/stripe]]></phrase>
+
+ <phrase title="option.targetCsMembershipDiscordWebhook" version_id="1090000" version_string="1.9.0"><![CDATA[Membership Discord webhook URL]]></phrase>
+ <phrase title="option_explain.targetCsMembershipDiscordWebhook" version_id="1090000" version_string="1.9.0"><![CDATA[Receives membership and donation payment notifications. Leave empty to use the donation webhook for donations only.]]></phrase>
 </phrases>

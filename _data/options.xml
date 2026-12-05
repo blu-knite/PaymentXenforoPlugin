@@ -48,4 +48,8 @@ live=Live</edit_format_params>
     <default_value></default_value>
     <relation group_id="targetCsDonate" display_order="110"/>
   </option>
+  <option option_id="targetCsMembershipDiscordWebhook" edit_format="textbox" data_type="string">
+    <default_value></default_value>
+    <relation group_id="targetCsDonate" display_order="120"/>
+  </option>
 </options>

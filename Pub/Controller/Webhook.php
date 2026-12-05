@@ -19,6 +19,19 @@ class Webhook extends AbstractController
         return $this->handle('stripe');
     }
 
+    /**
+     * Provider servers cannot send XenForo CSRF tokens. Only the two webhook actions are exempt,
+     * and each one is protected by its provider's signature check.
+     */
+    public function checkCsrfIfNeeded($action, \XF\Mvc\ParameterBag $params)
+    {
+        if (in_array(strtolower((string)$action), ['paypal', 'stripe'], true))
+        {
+            return;
+        }
+        parent::checkCsrfIfNeeded($action, $params);
+    }
+
     protected function handle($gatewayId)
     {
         $this->assertPostOnly();

@@ -36,6 +36,11 @@ class Membership
         return $this->app->db();
     }
 
+    protected function payment()
+    {
+        return $this->app->service('TargetCS\CommunityDonate:Payment');
+    }
+
     /* ---------- gateways ---------- */
 
     /** @return GatewayInterface[] keyed by gateway id, configured ones only */
@@ -221,7 +226,7 @@ class Membership
         if ($event)
         {
             $event['order_ref'] = $order['public_ref'];
-            $this->applyEvent($event, $gateway->id(), 'return');
+            $this->payment()->apply($event, $gateway->id(), 'return');
         }
     }
 
@@ -297,7 +302,7 @@ class Membership
 
         try
         {
-            $outcome = $this->applyEvent($event, $gatewayId, 'webhook');
+            $outcome = $this->payment()->apply($event, $gatewayId, 'webhook')['outcome'];
             $status = $outcome === 'amount_mismatch' ? 'rejected' : 'processed';
             $error = $outcome === 'amount_mismatch' ? 'Amount or currency did not match the order.' : '';
             $db->update('xf_targetcs_membership_event', [
@@ -318,127 +323,6 @@ class Membership
             \XF::logException($e, false, "TargetCS membership webhook ($gatewayId): ");
             return 500; // provider will retry
         }
-    }
-
-    /**
-     * Applies a verified, normalised event to an order. Returns a short outcome string.
-     */
-    public function applyEvent(array $event, $gatewayId, $source)
-    {
-        $db = $this->db();
-        $orderId = $this->resolveOrderId($event, $gatewayId);
-        if (!$orderId)
-        {
-            \XF::logError("TargetCS membership $source ($gatewayId): no matching order for event.");
-            return 'unmatched';
-        }
-
-        $db->beginTransaction();
-        try
-        {
-            $row = $db->fetchRow(
-                'SELECT * FROM xf_targetcs_membership_order WHERE order_id = ? FOR UPDATE',
-                $orderId
-            );
-            if (!$row || $row['provider'] !== $gatewayId)
-            {
-                $db->rollback();
-                return 'unmatched';
-            }
-
-            $now = time();
-            $outcome = 'ignored';
-
-            switch ($event['result'])
-            {
-                case 'paid':
-                    if ($row['payment_status'] === self::PAY_PAID)
-                    {
-                        $outcome = 'duplicate';
-                        break;
-                    }
-                    if ((int)$event['amount_minor'] !== (int)$row['price_minor'] || $event['currency'] !== $row['currency'])
-                    {
-                        $db->rollback();
-                        \XF::logError("TargetCS membership $source ($gatewayId): amount/currency mismatch on {$row['public_ref']}.");
-                        return 'amount_mismatch';
-                    }
-                    $db->update('xf_targetcs_membership_order', [
-                        'payment_status' => self::PAY_PAID,
-                        'provider_txn_id' => $event['provider_txn_id'] ?: $row['provider_txn_id'],
-                        'paid_date' => $now,
-                        'updated_date' => $now
-                    ], 'order_id = ?', $orderId);
-                    $outcome = 'paid';
-                    break;
-
-                case 'failed':
-                    if ($row['payment_status'] === self::PAY_PENDING)
-                    {
-                        $db->update('xf_targetcs_membership_order', [
-                            'payment_status' => self::PAY_FAILED,
-                            'updated_date' => $now
-                        ], 'order_id = ?', $orderId);
-                        $outcome = 'failed';
-                    }
-                    break;
-
-                case 'refunded':
-                    if ($row['payment_status'] === self::PAY_PAID)
-                    {
-                        $db->update('xf_targetcs_membership_order', [
-                            'payment_status' => self::PAY_REFUNDED,
-                            'updated_date' => $now
-                        ], 'order_id = ?', $orderId);
-                        $outcome = 'refunded';
-                    }
-                    break;
-            }
-
-            $db->commit();
-            return $outcome;
-        }
-        catch (\Throwable $e)
-        {
-            throw $e;
-        }
-    }
-
-    protected function resolveOrderId(array $event, $gatewayId)
-    {
-        $db = $this->db();
-
-        if (!empty($event['order_ref']))
-        {
-            $id = $db->fetchOne(
-                'SELECT order_id FROM xf_targetcs_membership_order WHERE public_ref = ? AND provider = ?',
-                [$event['order_ref'], $gatewayId]
-            );
-            if ($id) return (int)$id;
-        }
-        if (!empty($event['provider_order_id']))
-        {
-            $id = $db->fetchOne(
-                'SELECT order_id FROM xf_targetcs_membership_order WHERE provider_order_id = ? AND provider = ?',
-                [$event['provider_order_id'], $gatewayId]
-            );
-            if ($id) return (int)$id;
-        }
-        if (!empty($event['provider_txn_id']))
-        {
-            $id = $db->fetchOne(
-                'SELECT order_id FROM xf_targetcs_membership_order WHERE provider_txn_id = ? AND provider = ?',
-                [$event['provider_txn_id'], $gatewayId]
-            );
-            if ($id) return (int)$id;
-        }
-        return 0;
-    }
-
-    /** Formats integer cents as a USD string, e.g. 250 -> "$2.50". */
-    public static function formatMinor($minor)
-    {
-        return sprintf('$%d.%02d', intdiv((int)$minor, 100), (int)$minor % 100);
     }
 
     /* ---------- admin ---------- */
@@ -499,6 +383,12 @@ class Membership
             ]);
 
             $db->commit();
+
+            $this->app->service('TargetCS\CommunityDonate:Notifier')->queue(
+                'membership_' . ($newStatus === self::FUL_APPROVED ? 'approved' : 'rejected'),
+                'membership',
+                (int)$orderId
+            );
             return true;
         }
         catch (\Throwable $e)

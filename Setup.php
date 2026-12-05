@@ -30,6 +30,7 @@ class Setup extends AbstractSetup
             });
         }
 
+        $this->createDonationGatewayColumns();
         $this->createMembershipTables();
     }
 
@@ -60,7 +61,45 @@ class Setup extends AbstractSetup
             });
         }
 
+        $this->createDonationGatewayColumns();
         $this->createMembershipTables();
+    }
+
+    /**
+     * Adds gateway columns to the donation table. Existing rows get safe defaults.
+     * Legacy PayPal-link donations keep payment_status 'none' and the original manual flow.
+     */
+    protected function createDonationGatewayColumns()
+    {
+        $sm = $this->schemaManager();
+        $columns = $sm->getTableColumnDefinitions('xf_targetcs_donation');
+        $add = [
+            'public_ref' => function(Alter $t) { $t->addColumn('public_ref', 'varchar', 16)->setDefault(''); },
+            'access_token_hash' => function(Alter $t) { $t->addColumn('access_token_hash', 'char', 64)->setDefault(''); },
+            'provider' => function(Alter $t) { $t->addColumn('provider', 'varchar', 20)->setDefault(''); },
+            'provider_order_id' => function(Alter $t) { $t->addColumn('provider_order_id', 'varchar', 191)->setDefault(''); },
+            'provider_txn_id' => function(Alter $t) { $t->addColumn('provider_txn_id', 'varchar', 191)->setDefault(''); },
+            'payment_status' => function(Alter $t) { $t->addColumn('payment_status', 'varchar', 20)->setDefault('none'); },
+            'amount_minor' => function(Alter $t) { $t->addColumn('amount_minor', 'int')->setDefault(0); },
+            'currency' => function(Alter $t) { $t->addColumn('currency', 'char', 3)->setDefault('USD'); },
+            'paid_date' => function(Alter $t) { $t->addColumn('paid_date', 'int')->setDefault(0); },
+        ];
+        foreach ($add as $name => $fn)
+        {
+            if (!isset($columns[$name]))
+            {
+                $sm->alterTable('xf_targetcs_donation', $fn);
+            }
+        }
+
+        // Lookup index for donation references. Ignored if it already exists.
+        try
+        {
+            $sm->alterTable('xf_targetcs_donation', function(Alter $t) { $t->addKey('public_ref', 'public_ref'); });
+        }
+        catch (\Throwable $e)
+        {
+        }
     }
 
     /**
@@ -125,6 +164,25 @@ class Setup extends AbstractSetup
                 $table->addColumn('processed_date', 'int')->setDefault(0);
                 $table->addPrimaryKey('event_row');
                 $table->addUniqueKey(['provider', 'event_id'], 'provider_event');
+            });
+        }
+
+        if (!$sm->tableExists('xf_targetcs_notification_log'))
+        {
+            $sm->createTable('xf_targetcs_notification_log', function(Create $table)
+            {
+                $table->addColumn('log_id', 'int')->autoIncrement();
+                $table->addColumn('event', 'varchar', 40);
+                $table->addColumn('target', 'varchar', 20);
+                $table->addColumn('target_id', 'int');
+                $table->addColumn('status', 'varchar', 20)->setDefault('pending');
+                $table->addColumn('attempts', 'int')->setDefault(0);
+                $table->addColumn('error', 'varchar', 500)->setDefault('');
+                $table->addColumn('created_date', 'int')->setDefault(0);
+                $table->addColumn('sent_date', 'int')->setDefault(0);
+                $table->addPrimaryKey('log_id');
+                $table->addKey(['status', 'created_date'], 'status_created');
+                $table->addKey(['target', 'target_id'], 'target_ref');
             });
         }
 

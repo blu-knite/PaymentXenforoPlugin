@@ -49,7 +49,9 @@ namespace {
     check('VIP 3 months is 250 cents', $norm['packages'][0]['plans'][1]['price_minor'] === 250);
     check('VIP lifetime is 1000 cents', $norm['packages'][0]['plans'][2]['price_minor'] === 1000);
     check('lifetime duration is null', $norm['packages'][0]['plans'][2]['duration_days'] === null);
-    check('disabled gold plans carry no price', $norm['packages'][1]['plans'][0]['price_minor'] === null);
+    check('VIP Gold enabled with same prices', $norm['packages'][1]['enabled'] === true && $norm['packages'][1]['plans'][1]['price_minor'] === 250 && $norm['packages'][1]['plans'][2]['price_minor'] === 1000);
+    check('Premium enabled with same prices', $norm['packages'][2]['enabled'] === true && $norm['packages'][2]['plans'][0]['price_minor'] === 100);
+    check('nine plans configured in total', count($norm['packages'][0]['plans']) + count($norm['packages'][1]['plans']) + count($norm['packages'][2]['plans']) === 9);
 
     $base = function ($plan) { return ['currency' => 'USD', 'packages' => [['id' => 'vip', 'name' => 'VIP', 'enabled' => true, 'plans' => [$plan]]]]; };
     $p = ['id' => 'x_one', 'name' => 'One', 'duration_days' => 30, 'price' => '1.00', 'enabled' => true];

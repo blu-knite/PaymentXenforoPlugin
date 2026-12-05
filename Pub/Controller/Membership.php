@@ -7,6 +7,14 @@ class Membership extends AbstractController
 {
     public function actionIndex()
     {
+        return $this->renderForm([], []);
+    }
+
+    /**
+     * Shows the purchase form. On validation errors the entered details are kept.
+     */
+    protected function renderForm(array $input, array $errors)
+    {
         $membership = $this->service('TargetCS\CommunityDonate:Membership');
         $catalogue = $this->service('TargetCS\CommunityDonate:Catalogue');
         $gateways = $membership->configuredGateways();
@@ -26,7 +34,13 @@ class Membership extends AbstractController
             'packages' => $packages,
             'catalogueError' => $catalogueError,
             'hasPaypal' => isset($gateways['paypal']),
-            'hasStripe' => isset($gateways['stripe'])
+            'hasStripe' => isset($gateways['stripe']),
+            'input' => [
+                'ign' => (string)($input['ign'] ?? ''),
+                'steam_id' => (string)($input['steam_id'] ?? ''),
+                'discord_username' => (string)($input['discord_username'] ?? '')
+            ],
+            'errors' => $errors
         ]);
     }
 
@@ -50,7 +64,7 @@ class Membership extends AbstractController
         }
         catch (\InvalidArgumentException $e)
         {
-            return $this->error($e->getMessage());
+            return $this->renderForm($input, [$e->getMessage()]);
         }
 
         try
