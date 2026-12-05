@@ -20,4 +20,17 @@
 
  <phrase title="option.targetCsDonateWebhook" version_id="1070170" version_string="1.7.1"><![CDATA[Donation notification webhook]]></phrase>
  <phrase title="option_explain.targetCsDonateWebhook" version_id="1070170" version_string="1.7.1"><![CDATA[Optional Discord-compatible webhook URL. A notification is sent for each new donation request with member, USD amount, message and a link to the staff review page.]]></phrase>
+
+ <phrase title="option.targetCsDonateMode" version_id="1080000" version_string="1.8.0"><![CDATA[PayPal environment]]></phrase>
+ <phrase title="option_explain.targetCsDonateMode" version_id="1080000" version_string="1.8.0"><![CDATA[Use Sandbox for testing. Switch to Live only after end-to-end tests pass.]]></phrase>
+ <phrase title="option.targetCsDonateClientId" version_id="1080000" version_string="1.8.0"><![CDATA[PayPal REST client ID]]></phrase>
+ <phrase title="option_explain.targetCsDonateClientId" version_id="1080000" version_string="1.8.0"><![CDATA[Used for donations and membership. Stored in XenForo options, visible to administrators only.]]></phrase>
+ <phrase title="option.targetCsDonateSecret" version_id="1080000" version_string="1.8.0"><![CDATA[PayPal REST secret]]></phrase>
+ <phrase title="option_explain.targetCsDonateSecret" version_id="1080000" version_string="1.8.0"><![CDATA[Keep private. Never shown on public pages.]]></phrase>
+ <phrase title="option.targetCsDonateWebhookId" version_id="1080000" version_string="1.8.0"><![CDATA[PayPal webhook ID]]></phrase>
+ <phrase title="option_explain.targetCsDonateWebhookId" version_id="1080000" version_string="1.8.0"><![CDATA[Webhook URL to register in PayPal: {board}/community-webhook/paypal]]></phrase>
+ <phrase title="option.targetCsDonateStripeSecretKey" version_id="1080000" version_string="1.8.0"><![CDATA[Stripe secret key]]></phrase>
+ <phrase title="option_explain.targetCsDonateStripeSecretKey" version_id="1080000" version_string="1.8.0"><![CDATA[Starts with sk_test_ or sk_live_. Used to create Checkout sessions.]]></phrase>
+ <phrase title="option.targetCsDonateStripeWebhookSecret" version_id="1080000" version_string="1.8.0"><![CDATA[Stripe webhook signing secret]]></phrase>
+ <phrase title="option_explain.targetCsDonateStripeWebhookSecret" version_id="1080000" version_string="1.8.0"><![CDATA[Starts with whsec_. Webhook URL: {board}/community-webhook/stripe]]></phrase>
 </phrases>

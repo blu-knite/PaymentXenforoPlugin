@@ -21,4 +21,31 @@
     <default_value></default_value>
     <relation group_id="targetCsDonate" display_order="50"/>
   </option>
+
+  <option option_id="targetCsDonateMode" edit_format="radio" data_type="string">
+    <default_value>sandbox</default_value>
+    <edit_format_params>sandbox=Sandbox
+live=Live</edit_format_params>
+    <relation group_id="targetCsDonate" display_order="60"/>
+  </option>
+  <option option_id="targetCsDonateClientId" edit_format="textbox" data_type="string">
+    <default_value></default_value>
+    <relation group_id="targetCsDonate" display_order="70"/>
+  </option>
+  <option option_id="targetCsDonateSecret" edit_format="textbox" data_type="string">
+    <default_value></default_value>
+    <relation group_id="targetCsDonate" display_order="80"/>
+  </option>
+  <option option_id="targetCsDonateWebhookId" edit_format="textbox" data_type="string">
+    <default_value></default_value>
+    <relation group_id="targetCsDonate" display_order="90"/>
+  </option>
+  <option option_id="targetCsDonateStripeSecretKey" edit_format="textbox" data_type="string">
+    <default_value></default_value>
+    <relation group_id="targetCsDonate" display_order="100"/>
+  </option>
+  <option option_id="targetCsDonateStripeWebhookSecret" edit_format="textbox" data_type="string">
+    <default_value></default_value>
+    <relation group_id="targetCsDonate" display_order="110"/>
+  </option>
 </options>
