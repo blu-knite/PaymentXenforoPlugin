@@ -135,4 +135,157 @@
  <template type="admin" title="widget_def_options_targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:formrow label="TargetCS Community Donate">
  This widget uses the global settings under Setup → Options → TargetCS Community Donate.
 </xf:formrow>]]></template>
+
+ <template type="public" title="targetcs_membership_form" version_id="1080000" version_string="1.8.0"><![CDATA[<xf:title>Membership</xf:title>
+<xf:css src="targetcs_membership.less" />
+<div class="block"><div class="block-container">
+ <div class="block-header">Membership</div>
+ <div class="block-body">
+  <div class="block-row">
+   <p class="tcgMuted">Choose a membership and duration. You do not need a forum login to buy. Payment is completed on the provider's secure checkout page, and an administrator reviews every paid order before membership benefits are granted.</p>
+  </div>
+  <xf:if is="$catalogueError">
+   <div class="block-row"><div class="blockMessage blockMessage--error">Membership plans are unavailable right now. Please try again later.</div></div>
+  <xf:elseif is="!$hasPaypal && !$hasStripe" />
+   <div class="block-row"><div class="blockMessage">Online payments are not configured yet.</div></div>
+  <xf:else />
+   <xf:form action="{{ link('community-membership/order') }}">
+    <div class="block-body">
+     <xf:foreach loop="$packages" value="$pkg">
+      <div class="block-row">
+       <h3 class="tcgPkgTitle">{$pkg.name}</h3>
+       <xf:if is="$pkg.description"><p class="tcgMuted">{$pkg.description}</p></xf:if>
+       <div class="tcgPlans">
+        <xf:foreach loop="$pkg.plans" value="$plan">
+         <label class="tcgPlanCard">
+          <input type="radio" name="plan" value="{$plan.id}" required="required" />
+          <span class="tcgPlanName">{$plan.name}</span>
+          <span class="tcgPlanPrice">{$plan.price}</span>
+          <span class="tcgMuted">{$plan.duration}</span>
+         </label>
+        </xf:foreach>
+       </div>
+      </div>
+     </xf:foreach>
+    </div>
+    <div class="block-body">
+     <xf:textboxrow name="ign" label="In-Game Name" maxlength="32" required="required" />
+     <xf:textboxrow name="steam_id" label="SteamID64" maxlength="17" required="required" explain="A 17-digit number starting with 7656119." />
+     <xf:textboxrow name="discord_username" label="Discord username" maxlength="40" required="required" explain="For example: name or name#1234." />
+     <xf:formrow label="Payment method" explain="Both options are charged in US dollars (USD).">
+      <xf:if is="$hasPaypal">
+       <label class="tcgRadio"><input type="radio" name="gateway" value="paypal" checked="checked" /> PayPal</label>
+      </xf:if>
+      <xf:if is="$hasStripe && !$hasPaypal">
+       <label class="tcgRadio"><input type="radio" name="gateway" value="stripe" checked="checked" /> Card (Stripe)</label>
+      <xf:elseif is="$hasStripe" />
+       <label class="tcgRadio"><input type="radio" name="gateway" value="stripe" /> Card (Stripe)</label>
+      </xf:if>
+     </xf:formrow>
+    </div>
+    <xf:submitrow submit="Continue to payment" />
+   </xf:form>
+  </xf:if>
+ </div>
+</div></div>]]></template>
+ <template type="public" title="targetcs_membership_status" version_id="1080000" version_string="1.8.0"><![CDATA[<xf:title>Membership order {$order.public_ref}</xf:title>
+<xf:css src="targetcs_membership.less" />
+<div class="block"><div class="block-container">
+ <div class="block-header">Membership order {$order.public_ref}</div>
+ <div class="block-body">
+  <div class="block-row tcgStatusGrid">
+   <div><small>PACKAGE</small><strong>{$order.package_name} - {$order.plan_name}</strong></div>
+   <div><small>AMOUNT</small><strong>{$order.price} USD</strong></div>
+   <div><small>PAYMENT</small><strong>{$order.payment_status}</strong></div>
+   <div><small>APPROVAL</small><strong>{$order.fulfillment_status}</strong></div>
+  </div>
+  <div class="block-row">
+   <xf:if is="$order.payment_status == 'pending'">
+    <p class="tcgMuted">We are waiting for payment confirmation. Refresh this page in a moment.</p>
+   <xf:elseif is="$order.payment_status == 'paid' && $order.fulfillment_status == 'awaiting_approval'" />
+    <p>Payment received. An administrator will review your membership.</p>
+   <xf:elseif is="$order.fulfillment_status == 'approved'" />
+    <p>Your membership has been approved.</p>
+   <xf:elseif is="$order.fulfillment_status == 'rejected'" />
+    <p>This membership request was not approved. Contact staff if you need help.</p>
+   <xf:elseif is="$order.payment_status == 'failed'" />
+    <p>The payment did not complete. You can start a new order.</p>
+   <xf:elseif is="$order.payment_status == 'refunded'" />
+    <p>This payment was refunded.</p>
+   </xf:if>
+  </div>
+ </div>
+</div></div>]]></template>
+ <template type="public" title="targetcs_membership.less" version_id="1080000" version_string="1.8.0"><![CDATA[.tcgPkgTitle{margin:0 0 4px;font-size:16px;font-weight:700}
+.tcgPlans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.tcgPlanCard{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(17,22,33,.85);cursor:pointer}
+.tcgPlanCard:hover{border-color:rgba(0,184,239,.35)}
+.tcgPlanCard:has(input:checked){border-color:#00b8ef;box-shadow:0 0 0 1px rgba(0,184,239,.4)}
+.tcgPlanCard input{position:absolute;opacity:0;pointer-events:none}
+.tcgPlanName{font-weight:700}.tcgPlanPrice{font-size:20px;font-weight:700;color:#00b8ef}
+.tcgRadio{display:block;margin-bottom:6px}
+.tcgStatusGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tcgStatusGrid>div{padding:12px 14px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(17,22,33,.85)}
+.tcgStatusGrid small{display:block;color:@xf-textColorMuted;font-size:10px;letter-spacing:.7px}
+.tcgStatusGrid strong{display:block;margin-top:4px}
+@media(max-width:650px){.tcgStatusGrid{grid-template-columns:1fr 1fr}}
+]]></template>
+ <template type="admin" title="targetcs_membership_admin_list" version_id="1080000" version_string="1.8.0"><![CDATA[<xf:title>Membership orders</xf:title>
+<xf:form action="{{ link('targetcs-membership') }}" method="get">
+ <div class="block"><div class="block-container">
+  <div class="block-header">Filter</div>
+  <div class="block-body">
+   <xf:textboxrow name="q" value="{$filters.q}" label="Search" explain="In-game name, SteamID, Discord username or order reference" />
+   <xf:selectrow name="payment" value="{$filters.payment}" label="Payment status">
+    <xf:option value="">Any</xf:option>
+    <xf:option value="pending">Pending</xf:option>
+    <xf:option value="paid">Paid</xf:option>
+    <xf:option value="failed">Failed</xf:option>
+    <xf:option value="refunded">Refunded</xf:option>
+   </xf:selectrow>
+   <xf:selectrow name="fulfilment" value="{$filters.fulfilment}" label="Approval status">
+    <xf:option value="">Any</xf:option>
+    <xf:option value="awaiting_approval">Awaiting approval</xf:option>
+    <xf:option value="approved">Approved</xf:option>
+    <xf:option value="rejected">Rejected</xf:option>
+   </xf:selectrow>
+  </div>
+  <xf:submitrow submit="Filter" />
+ </div></div>
+</xf:form>
+
+<xf:if is="$orders">
+ <xf:foreach loop="$orders" value="$order">
+  <div class="block"><div class="block-container">
+   <div class="block-header">{$order.public_ref} &middot; {$order.package_name} - {$order.plan_name} &middot; {$order.price_display}</div>
+   <div class="block-body">
+    <div class="block-row">
+     <div>In-game name: <strong>{$order.ign}</strong></div>
+     <div>SteamID64: <strong>{$order.steam_id}</strong></div>
+     <div>Discord: <strong>{$order.discord_username}</strong></div>
+     <div>Gateway: <strong>{$order.provider}</strong> &middot; Provider order: <strong>{$order.provider_order_id}</strong> &middot; Transaction: <strong>{$order.provider_txn_id}</strong></div>
+     <div>Payment: <strong>{$order.payment_status}</strong> &middot; Approval: <strong>{$order.fulfillment_status}</strong></div>
+     <xf:if is="$order.admin_note"><div>Note: {$order.admin_note}</div></xf:if>
+    </div>
+    <xf:if is="$order.payment_status == 'paid' && $order.fulfillment_status == 'awaiting_approval'">
+     <div class="block-row">
+      <xf:form action="{{ link('targetcs-membership/approve') }}">
+       <input type="hidden" name="order_id" value="{$order.order_id}" />
+       <xf:textboxrow name="admin_note" label="Note" maxlength="500" />
+       <xf:checkboxrow>
+        <xf:option name="confirm" value="1" label="I verified this payment in the provider dashboard" />
+       </xf:checkboxrow>
+       <div class="formSubmitRow-controls">
+        <button type="submit" class="button button--primary">Approve</button>
+        <button type="submit" class="button button--negative" formaction="{{ link('targetcs-membership/reject') }}">Reject</button>
+       </div>
+      </xf:form>
+     </div>
+    </xf:if>
+   </div>
+  </div></div>
+ </xf:foreach>
+<xf:else />
+ <div class="block"><div class="block-container"><div class="block-body"><div class="block-row">No membership orders match these filters.</div></div></div></div>
+</xf:if>]]></template>
 </templates>
