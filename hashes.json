@@ -1,0 +1,14 @@
+{
+  "src/addons/TargetCS/CommunityDonate/Setup.php": "fca3a86f5b0b7ea4a44fb52280badab23cc45a2b20b5a9ff7bba1dcba05f7377",
+  "src/addons/TargetCS/CommunityDonate/addon.json": "6eb60c2052924d54e4ddc62a84e02922e204b56e5917c6ab37c8b15eaea61b77",
+  "src/addons/TargetCS/CommunityDonate/Widget/CommunityDonate.php": "23b7ca5685bb15667962098366000bac4bfa0351f1fd8a6a33308572840156a4",
+  "src/addons/TargetCS/CommunityDonate/_data/options.xml": "e80ef85137cb9f9773a20513eefad3ad6d987b725330d66c0676f009aec8c126",
+  "src/addons/TargetCS/CommunityDonate/_data/routes.xml": "c71d64baa4147832718ce7f2c4dcb532328ed7a40d08663bf61a132ee10145f3",
+  "src/addons/TargetCS/CommunityDonate/_data/widget_definitions.xml": "4fd875f65c1f7478234c3a2106466fba0f85ceeeb91add8fa4c6482c4db97a8b",
+  "src/addons/TargetCS/CommunityDonate/_data/phrases.xml": "1a66e5c562217c5d9f009a47484e1bf7a90031afeb2311b353a5dc3ca6eb803e",
+  "src/addons/TargetCS/CommunityDonate/_data/templates.xml": "a752b672fe48a3c4b357533b44fabfb6634f3eb4758cdffe25c2fb7fc571b8c6",
+  "src/addons/TargetCS/CommunityDonate/_data/option_groups.xml": "55030969750762eed9b813209d9501ba8eaf8a19eb1a893495850b458a042336",
+  "src/addons/TargetCS/CommunityDonate/_data/admin_navigation.xml": "c7245ba7d3816296419da4210c60df35b3d2b2f352a082af34bb5c157e5bf79d",
+  "src/addons/TargetCS/CommunityDonate/Pub/Controller/Donate.php": "bf402154a1b5d8431b4e5298431c4d87d4265f533392cdcc5445e2172e03f2e9",
+  "src/addons/TargetCS/CommunityDonate/Admin/Controller/Donations.php": "67f1f1fffdc93f5eab50980ac5088d1db874a89787b24d4f8be0ac7a7ea15c21"
+}

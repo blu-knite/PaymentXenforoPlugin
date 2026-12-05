@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+ <template type="public" title="targetcs_donate_form" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:title>Community Donate</xf:title>
+<xf:css src="targetcs_donate.less" />
+<div class="block"><div class="block-container">
+ <div class="block-header">Community Donate</div>
+ <div class="block-body">
+  <div class="block-row">
+   <div class="tcgStats"><span>Raised <b>${$stats.raised}</b></span><span>Goal <b>${$stats.goal}</b></span><span>Progress <b>{$stats.percent}%</b></span></div>
+   <div class="tcgProgress"><i style="width: {$stats.percent}%"></i></div>
+   <p class="tcgMuted">Enter your donation details and continue to PayPal. An administrator will verify the payment before it is counted publicly.</p>
+  </div>
+  <xf:form action="{{ link('community-donate/submit') }}">
+   <div class="block-body">
+    <xf:numberboxrow name="amount" value="5" min="1" max="500" step="0.01" label="Donation amount (USD)" />
+    <xf:textarearow name="message" maxlength="250" label="Donation message" explain="Your message appears after an administrator approves the donation." />
+    <xf:checkboxrow><xf:option name="public_name" value="1" checked="checked" label="Show my username publicly" /></xf:checkboxrow>
+   </div>
+   <xf:submitrow submit="Continue to PayPal" />
+  </xf:form>
+ </div>
+</div></div>]]></template>
+ <template type="public" title="targetcs_donate_supporters" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:title>Community Supporters</xf:title>
+<xf:css src="targetcs_donate.less" />
+<div class="tcgSupportersHero">
+ <div class="tcgSupportersHeroText"><span class="tcgHeroIcon">♥</span><div><h1>Community Supporters</h1><p>Thank you to everyone supporting TargetCS-Gaming.</p></div></div>
+ <a href="{{ link('community-donate') }}" class="button button--primary">Donate with PayPal</a>
+</div>
+<div class="tcgSupportStats">
+ <div><small>RAISED</small><strong>${$stats.raised}</strong></div>
+ <div><small>GOAL</small><strong>${$stats.goal}</strong></div>
+ <div><small>PROGRESS</small><strong>{$stats.percent}%</strong></div>
+</div>
+<div class="tcgProgress tcgProgress--page"><i style="width: {$stats.percent}%"></i></div>
+<div class="block tcgSupportersBlock"><div class="block-container">
+ <div class="block-header">Our Supporters</div><div class="block-body">
+  <xf:if is="$launchAmount > 0">
+   <div class="tcgSupportCard tcgLaunchCard"><div class="tcgSupportAvatar">♥</div><div class="tcgSupportContent">
+    <div class="tcgSupportTop"><strong>Community Launch Support</strong><span>${$launchAmount}</span></div>
+    <div class="tcgSupportBadge">STARTING SUPPORT</div><p>Initial community support for the campaign.</p>
+   </div></div>
+  </xf:if>
+  <xf:if is="$donations is not empty">
+   <xf:foreach loop="$donations" value="$d">
+    <div class="tcgSupportCard"><div class="tcgSupportAvatar">♥</div><div class="tcgSupportContent">
+     <div class="tcgSupportTop"><strong><xf:if is="$d.public_name">{$d.username}<xf:else />Anonymous</xf:if></strong><span>${$d.amount}</span></div>
+     <div class="tcgSupportBadge">DONATOR</div>
+     <xf:if is="$d.message"><p class="tcgSupportMessage">“{$d.message}”</p></xf:if>
+     <xf:if is="$d.reviewed_date"><small>Approved <xf:date time="$d.reviewed_date" /></small></xf:if>
+    </div></div>
+   </xf:foreach>
+  <xf:else />
+   <xf:if is="$launchAmount <= 0"><div class="block-row">No approved community donations yet.</div></xf:if>
+  </xf:if>
+ </div>
+</div></div>]]></template>
+ <template type="public" title="targetcs_donate_widget" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:css src="targetcs_donate.less" />
+<div class="block tcgDonateWidget">
+ <div class="block-container">
+  <div class="tcgWidgetHead">
+   <div class="tcgWidgetTitle"><span class="tcgHeart">♥</span><div><strong>Community Donate</strong><small>Help us grow TargetCS-Gaming</small></div></div>
+   <div class="tcgWidgetStats"><span>Raised <b>${$raised}</b></span><span>Goal <b>${$goal}</b></span><span>Progress <b>{$percent}%</b></span></div>
+  </div>
+  <div class="tcgProgress"><i style="width: {$percent}%"></i></div>
+  <div class="tcgWidgetBottom">
+   <div class="tcgMuted">Every contribution helps us maintain and improve the community.</div>
+   <div class="tcgButtons">
+    <a href="{{ link('community-donate/supporters') }}" class="button">View Supporters</a>
+    <a href="{{ link('community-donate') }}" class="button button--primary">Donate with PayPal</a>
+   </div>
+  </div>
+ </div>
+</div>]]></template>
+ <template type="public" title="targetcs_donate.less" version_id="1070170" version_string="1.7.1"><![CDATA[.tcgDonateWidget .block-container{background:linear-gradient(135deg,#171d28,#121722);border:1px solid rgba(255,255,255,.08)}
+.tcgWidgetHead{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 16px}
+.tcgWidgetTitle{font-size:17px;font-weight:700}.tcgHeart{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-right:8px;border-radius:6px;background:rgba(0,169,232,.15);color:#00b7f0}
+.tcgWidgetStats,.tcgStats{display:flex;gap:22px;flex-wrap:wrap;color:@xf-textColorMuted;font-size:12px}.tcgWidgetStats b,.tcgStats b{color:#e9f8ff;margin-left:4px}
+.tcgProgress{height:7px;margin:0 16px 12px;background:rgba(255,255,255,.07);border-radius:20px;overflow:hidden}.tcgProgress i{display:block;height:100%;background:linear-gradient(90deg,#0078b5,#00b8ef);border-radius:20px}
+.tcgLatest{margin:0 16px 10px;border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden}.tcgLatestItem{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}.tcgLatestItem:last-child{border-bottom:0}.tcgLatestItem>b{color:#00b8ef}
+.tcgWidgetBottom{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:0 16px 13px}.tcgMuted,.tcgMessage,.tcgDate{color:@xf-textColorMuted;font-size:12px}.tcgButtons{display:flex;gap:7px;white-space:nowrap}
+.tcgSupporter{padding:14px 16px}.tcgTag{display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid rgba(0,184,239,.35);border-radius:20px;color:#00b8ef;font-size:10px;font-weight:700}.tcgAmount{float:right;color:#00b8ef;font-weight:700}.tcgMessage{margin-top:7px}.tcgDate{margin-top:5px;font-size:11px}
+@media(max-width:650px){.tcgWidgetHead,.tcgWidgetBottom{align-items:flex-start;flex-direction:column}.tcgWidgetStats{gap:10px}.tcgButtons{width:100%}.tcgButtons .button{flex:1}.tcgLatestItem{flex-direction:column}}
+.tcgWidgetTitle{display:flex;align-items:center;gap:10px}.tcgWidgetTitle small{display:block;margin-top:2px;font-size:11px;font-weight:400;color:@xf-textColorMuted}
+.tcgSupportersHero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px;margin-bottom:14px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:linear-gradient(135deg,rgba(0,139,204,.13),rgba(16,20,31,.92))}
+.tcgSupportersHero h1{margin:0 0 4px;font-size:24px}.tcgSupportersHero p{margin:0;color:@xf-textColorMuted}.tcgHeroIcon{float:left;margin-right:14px;display:flex;width:48px;height:48px;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,184,239,.15);color:#00b8ef;font-size:24px}
+.tcgSupportStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}.tcgSupportStats>div{padding:14px 16px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(17,22,33,.85)}.tcgSupportStats small{display:block;color:@xf-textColorMuted;font-size:10px;letter-spacing:.7px}.tcgSupportStats strong{display:block;margin-top:4px;font-size:19px}
+.tcgProgress--page{margin:0 0 16px;height:8px}.tcgSupportCard{display:flex;gap:13px;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.06)}.tcgSupportCard:last-child{border-bottom:0}.tcgSupportAvatar{flex:0 0 38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,184,239,.12);color:#00b8ef;font-size:17px}.tcgSupportContent{min-width:0;flex:1}.tcgSupportTop{display:flex;justify-content:space-between;gap:12px}.tcgSupportTop>span{color:#00b8ef;font-weight:700}.tcgSupportBadge{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:10px;background:rgba(0,184,239,.12);color:#00b8ef;font-size:9px;font-weight:700;letter-spacing:.4px}.tcgSupportContent p{margin:7px 0 4px;color:@xf-textColorMuted}.tcgSupportContent small{color:@xf-textColorMuted}.tcgLaunchCard{background:rgba(0,184,239,.035)}
+@media(max-width:650px){.tcgSupportersHero{align-items:flex-start;flex-direction:column}.tcgSupportStats{grid-template-columns:1fr}.tcgSupportersHero .button{width:100%}}
+]]></template>
+ <template type="admin" title="targetcs_donate_admin_list" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:title>TargetCS Donations</xf:title>
+<div class="block"><div class="block-container">
+ <div class="block-header">Pending donations</div>
+ <div class="block-body">
+  <xf:if is="$pending is not empty">
+   <xf:foreach loop="$pending" value="$d">
+    <div class="block-row block-row--separated">
+     <div><strong>#{$d.donation_id} · {$d.username}</strong> — <strong>${$d.amount} USD</strong></div>
+     <div class="formRow-explain">User ID: {$d.user_id} · <xf:date time="$d.created_date" /></div>
+     <xf:if is="$d.message"><div class="formRow-explain">Message: {$d.message}</div></xf:if>
+     <div style="margin-top:8px">
+      <xf:form action="{{ link('targetcs-donations/approve') }}" style="display:inline-block">
+       <xf:hiddenval name="donation_id" value="{$d.donation_id}" /><xf:button type="submit" class="button--primary">Approve</xf:button>
+      </xf:form>
+      <xf:form action="{{ link('targetcs-donations/reject') }}" style="display:inline-block">
+       <xf:hiddenval name="donation_id" value="{$d.donation_id}" /><xf:button type="submit">Reject</xf:button>
+      </xf:form>
+      <xf:form action="{{ link('targetcs-donations/delete') }}" style="display:inline-block" data-xf-click="overlay">
+       <xf:hiddenval name="donation_id" value="{$d.donation_id}" /><xf:button type="submit" class="button--link">Delete</xf:button>
+      </xf:form>
+     </div>
+    </div>
+   </xf:foreach>
+  <xf:else /><div class="block-row">No pending donations.</div></xf:if>
+ </div>
+</div></div>
+
+<div class="block"><div class="block-container">
+ <div class="block-header">Donation history</div>
+ <div class="block-body">
+  <xf:if is="$history is not empty">
+   <xf:foreach loop="$history" value="$d">
+    <div class="block-row block-row--separated">
+     <strong>{$d.username}</strong> — ${$d.amount} — <strong>{$d.status}</strong>
+     <xf:if is="$d.message"><div class="formRow-explain">{$d.message}</div></xf:if>
+     <div style="margin-top:8px">
+      <xf:form action="{{ link('targetcs-donations/delete') }}" style="display:inline-block" data-xf-click="overlay">
+       <xf:hiddenval name="donation_id" value="{$d.donation_id}" /><xf:button type="submit" class="button--link">Delete</xf:button>
+      </xf:form>
+     </div>
+    </div>
+   </xf:foreach>
+  <xf:else /><div class="block-row">No donation history yet.</div></xf:if>
+ </div>
+</div></div>]]></template>
+ <template type="admin" title="widget_def_options_targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:formrow label="TargetCS Community Donate">
+ This widget uses the global settings under Setup → Options → TargetCS Community Donate.
+</xf:formrow>]]></template>
+</templates>

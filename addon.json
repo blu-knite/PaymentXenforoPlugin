@@ -1,0 +1,18 @@
+{
+  "title": "TargetCS Community Donate",
+  "description": "Manual-approval PayPal-link donations with a XenForo widget, supporter wall, launch support and Donator group assignment.",
+  "version_id": 1070170,
+  "version_string": "1.7.1",
+  "dev": "TargetCS-Gaming.org",
+  "dev_url": "https://targetcs-gaming.org/",
+  "require": {
+    "XF": [
+      2020000,
+      "XenForo 2.2.0+"
+    ],
+    "php": [
+      "7.4.0",
+      "PHP 7.4.0+"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<phrases>
+ <phrase title="option_group.targetCsDonate" version_id="1070170" version_string="1.7.1"><![CDATA[TargetCS Community Donate]]></phrase>
+ <phrase title="option_group_description.targetCsDonate" version_id="1070170" version_string="1.7.1"><![CDATA[Configure the PayPal link, fundraising goal, launch support and Donator group. Payments are manually approved by an administrator.<br><br><a href="admin.php?targetcs-donations/" class="button button--primary">Manage Donations</a>]]></phrase>
+
+ <phrase title="option.targetCsDonatePayPalLink" version_id="1070170" version_string="1.7.1"><![CDATA[PayPal donation link]]></phrase>
+ <phrase title="option_explain.targetCsDonatePayPalLink" version_id="1070170" version_string="1.7.1"><![CDATA[Your PayPal or PayPal.Me link. No API token, Client ID, Secret or webhook is required.]]></phrase>
+
+ <phrase title="option.targetCsDonateGoal" version_id="1070170" version_string="1.7.1"><![CDATA[Donation goal (USD)]]></phrase>
+ <phrase title="option_explain.targetCsDonateGoal" version_id="1070170" version_string="1.7.1"><![CDATA[The campaign goal displayed on the widget and supporters page.]]></phrase>
+
+ <phrase title="option.targetCsDonateLaunchAmount" version_id="1070170" version_string="1.7.1"><![CDATA[Community launch support (USD)]]></phrase>
+ <phrase title="option_explain.targetCsDonateLaunchAmount" version_id="1070170" version_string="1.7.1"><![CDATA[Starting community support included in Raised. This is shown separately from member donations so it is not represented as a real member donation.]]></phrase>
+
+ <phrase title="option.targetCsDonateGroupId" version_id="1070170" version_string="1.7.1"><![CDATA[Donator secondary user group ID]]></phrase>
+ <phrase title="option_explain.targetCsDonateGroupId" version_id="1070170" version_string="1.7.1"><![CDATA[Approved donors are automatically added to this XenForo secondary user group.]]></phrase>
+
+  <phrase title="widget_def.targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[TargetCS Community Donate]]></phrase>
+ <phrase title="widget_def_desc.targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[Donation progress, community launch support, latest approved supporters and donation buttons.]]></phrase>
+
+ <phrase title="option.targetCsDonateWebhook" version_id="1070170" version_string="1.7.1"><![CDATA[Donation notification webhook]]></phrase>
+ <phrase title="option_explain.targetCsDonateWebhook" version_id="1070170" version_string="1.7.1"><![CDATA[Optional Discord-compatible webhook URL. A notification is sent for each new donation request with member, USD amount, message and a link to the staff review page.]]></phrase>
+</phrases>
