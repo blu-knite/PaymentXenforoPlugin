@@ -84,12 +84,25 @@ class PayPalGateway implements GatewayInterface
         }
 
         // Capture server-side. The request ID makes a repeated return idempotent on PayPal's side.
-        $res = $this->client->request(
-            'POST',
-            '/v2/checkout/orders/' . rawurlencode($providerOrderId) . '/capture',
-            (object)[],
-            ['PayPal-Request-Id' => 'capture-' . $order['public_ref']]
-        );
+        try
+        {
+            $res = $this->client->request(
+                'POST',
+                '/v2/checkout/orders/' . rawurlencode($providerOrderId) . '/capture',
+                (object)[],
+                ['PayPal-Request-Id' => 'capture-' . $order['public_ref']]
+            );
+        }
+        catch (\RuntimeException $e)
+        {
+            // 422 means the order was already captured, for example by a faster webhook.
+            // Read the order back instead of treating it as an error.
+            if ($e->getCode() !== 422)
+            {
+                throw $e;
+            }
+            $res = $this->client->request('GET', '/v2/checkout/orders/' . rawurlencode($providerOrderId));
+        }
 
         $capture = $res['purchase_units'][0]['payments']['captures'][0] ?? null;
         if (!$capture || ($res['status'] ?? '') !== 'COMPLETED')

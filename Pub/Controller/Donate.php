@@ -11,7 +11,7 @@ class Donate extends AbstractController
         $launch = max(0, (float)$this->options()->targetCsDonateLaunchAmount);
 
         $approved = (float)$this->app->db()->fetchOne(
-            "SELECT COALESCE(SUM(amount), 0) FROM xf_targetcs_donation WHERE status = 'approved'"
+            "SELECT COALESCE(SUM(amount), 0) FROM xf_targetcs_donation WHERE status = 'approved' AND payment_status <> 'refunded'"
         );
 
         $raised = $launch + $approved;
@@ -154,21 +154,26 @@ class Donate extends AbstractController
 
         try
         {
-            $created = $service->create($amount, $message, $publicName, $visitor->user_id, $visitor->username);
-            $donation = $created['donation'];
+            $created = $service->create($amount, $message, $publicName, $visitor->user_id, $visitor->username, $choice);
+        }
+        catch (\InvalidArgumentException $e)
+        {
+            return $this->error($e->getMessage());
+        }
 
+        $donation = $created['donation'];
+
+        try
+        {
             $base = ['ref' => $donation['public_ref'], 'access' => $created['access_token']];
             $returnUrl = $this->buildLink('canonical:community-donate/return', null, $base + ['gateway' => $choice]);
             $cancelUrl = $this->buildLink('canonical:community-donate/cancel', null, $base);
 
             $redirect = $service->startCheckout($donation, $gateways[$choice], $returnUrl, $cancelUrl);
         }
-        catch (\InvalidArgumentException $e)
-        {
-            return $this->error($e->getMessage());
-        }
         catch (\Throwable $e)
         {
+            $service->markCheckoutFailed($donation['donation_id']);
             \XF::logException($e, false, 'TargetCS donation checkout: ');
             return $this->error('We could not start the donation checkout. Please try again, or choose the other payment method.');
         }
@@ -245,7 +250,7 @@ class Donate extends AbstractController
         $rows = $this->app->db()->fetchAll(
             "SELECT donation_id, user_id, username, amount, message, public_name, reviewed_date
              FROM xf_targetcs_donation
-             WHERE status = 'approved'
+             WHERE status = 'approved' AND payment_status <> 'refunded'
              ORDER BY reviewed_date DESC, donation_id DESC"
         );
 

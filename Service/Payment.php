@@ -171,11 +171,18 @@ class Payment
         if (in_array($outcome, ['paid', 'failed', 'refunded'], true))
         {
             // Queued after commit, so a Discord outage cannot affect the payment record.
-            $this->app->service('TargetCS\CommunityDonate:Notifier')->queue(
-                $match['target'] . '_' . $outcome,
-                $match['target'],
-                $match['id']
-            );
+            try
+            {
+                $this->app->service('TargetCS\CommunityDonate:Notifier')->queue(
+                    $match['target'] . '_' . $outcome,
+                    $match['target'],
+                    $match['id']
+                );
+            }
+            catch (\Throwable $e)
+            {
+                \XF::logException($e, false, 'TargetCS payment notification: ');
+            }
         }
 
         return ['outcome' => $outcome, 'target' => $match['target'], 'id' => $match['id']];

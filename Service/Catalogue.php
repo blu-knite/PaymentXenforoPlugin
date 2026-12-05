@@ -13,6 +13,7 @@ class Catalogue
     const FILE = '/_data/membership_packages.json';
 
     protected $app;
+    protected $memo;
 
     public function __construct(\XF\App $app)
     {
@@ -25,6 +26,11 @@ class Catalogue
      */
     public function get()
     {
+        if ($this->memo !== null)
+        {
+            return $this->memo;
+        }
+
         $file = dirname(__DIR__) . self::FILE;
         $raw = is_readable($file) ? file_get_contents($file) : false;
         $json = $raw !== false ? json_decode($raw, true) : null;
@@ -32,8 +38,15 @@ class Catalogue
         try
         {
             $catalogue = $this->validate($json);
-            $this->app->simpleCache()->setValue(self::ADDON_ID, self::CACHE_KEY, $catalogue);
-            return $catalogue;
+
+            // Keep a last-known-good copy, but only write when it actually changed.
+            $cached = $this->app->simpleCache()->getValue(self::ADDON_ID, self::CACHE_KEY);
+            if (json_encode($cached) !== json_encode($catalogue))
+            {
+                $this->app->simpleCache()->setValue(self::ADDON_ID, self::CACHE_KEY, $catalogue);
+            }
+
+            return $this->memo = $catalogue;
         }
         catch (\RuntimeException $e)
         {
@@ -42,7 +55,7 @@ class Catalogue
             $cached = $this->app->simpleCache()->getValue(self::ADDON_ID, self::CACHE_KEY);
             if (is_array($cached))
             {
-                return $cached;
+                return $this->memo = $cached;
             }
 
             throw $e;

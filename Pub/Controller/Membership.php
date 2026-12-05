@@ -56,6 +56,11 @@ class Membership extends AbstractController
             'discord_username' => 'str'
         ]);
 
+        if (!\XF::visitor()->user_id && !$this->captchaIsValid())
+        {
+            return $this->renderForm($input, ['Captcha verification failed. Please try again.']);
+        }
+
         $membership = $this->service('TargetCS\CommunityDonate:Membership');
 
         try
@@ -70,21 +75,27 @@ class Membership extends AbstractController
         try
         {
             $gateway = $membership->gateway($clean['gateway']);
-            $created = $membership->createOrder($clean, \XF::visitor()->user_id);
-            $order = $created['order'];
+            $created = $membership->createOrder($clean, \XF::visitor()->user_id, (string)$this->request()->getIp());
+        }
+        catch (\RuntimeException $e)
+        {
+            return $this->error($e->getMessage());
+        }
 
+        $order = $created['order'];
+
+        try
+        {
             $base = ['ref' => $order['public_ref'], 'access' => $created['access_token']];
             $returnUrl = $this->buildLink('canonical:community-membership/return', null, $base + ['gateway' => $clean['gateway']]);
             $cancelUrl = $this->buildLink('canonical:community-membership/cancel', null, $base);
 
             $redirect = $membership->startCheckout($order, $gateway, $returnUrl, $cancelUrl);
         }
-        catch (\RuntimeException $e)
-        {
-            return $this->error($e->getMessage());
-        }
         catch (\Throwable $e)
         {
+            // Do not leave an unpayable order looking pending.
+            $membership->markCheckoutFailed($order['order_id']);
             \XF::logException($e, false, 'TargetCS membership checkout: ');
             return $this->error('We could not start checkout. Please try again, or choose the other payment method.');
         }

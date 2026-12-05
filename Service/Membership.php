@@ -20,6 +20,8 @@ class Membership
     const PAY_FAILED = 'failed';
     const PAY_REFUNDED = 'refunded';
 
+    const MAX_ORDERS_PER_HOUR = 10;
+
     const FUL_AWAITING = 'awaiting_approval';
     const FUL_APPROVED = 'approved';
     const FUL_REJECTED = 'rejected';
@@ -130,8 +132,20 @@ class Membership
      * Creates a pending order with a snapshot of the plan and price.
      * @return array ['order' => row, 'access_token' => plain token shown to the customer once]
      */
-    public function createOrder(array $clean, $userId = 0)
+    public function createOrder(array $clean, $userId = 0, $ip = '')
     {
+        if ($ip !== '')
+        {
+            $recent = (int)$this->db()->fetchOne(
+                'SELECT COUNT(*) FROM xf_targetcs_membership_order WHERE ip_address = ? AND created_date > ?',
+                [$ip, time() - 3600]
+            );
+            if ($recent >= self::MAX_ORDERS_PER_HOUR)
+            {
+                throw new \RuntimeException('Too many orders from your network recently. Please try again later.');
+            }
+        }
+
         $found = $this->app->service('TargetCS\CommunityDonate:Catalogue')->findPlan($clean['plan']);
         if (!$found)
         {
@@ -160,6 +174,7 @@ class Membership
             'provider' => $clean['gateway'],
             'provider_order_id' => '',
             'provider_txn_id' => '',
+            'ip_address' => substr((string)$ip, 0, 45),
             'payment_status' => self::PAY_PENDING,
             'fulfillment_status' => self::FUL_AWAITING,
             'admin_note' => '',
@@ -189,6 +204,17 @@ class Membership
         ], 'order_id = ?', $order['order_id']);
 
         return $checkout['redirect_url'];
+    }
+
+    /**
+     * Marks a pending order failed when the checkout session could not be created.
+     */
+    public function markCheckoutFailed($orderId)
+    {
+        $this->db()->update('xf_targetcs_membership_order', [
+            'payment_status' => self::PAY_FAILED,
+            'updated_date' => time()
+        ], 'order_id = ? AND payment_status = ?', [(int)$orderId, self::PAY_PENDING]);
     }
 
     /**
@@ -303,8 +329,19 @@ class Membership
         try
         {
             $outcome = $this->payment()->apply($event, $gatewayId, 'webhook')['outcome'];
-            $status = $outcome === 'amount_mismatch' ? 'rejected' : 'processed';
-            $error = $outcome === 'amount_mismatch' ? 'Amount or currency did not match the order.' : '';
+            $status = 'processed';
+            $error = '';
+            if ($outcome === 'amount_mismatch')
+            {
+                $status = 'rejected';
+                $error = 'Amount or currency did not match the order.';
+            }
+            elseif ($outcome === 'unmatched')
+            {
+                // Kept as unmatched so a later redelivery is still processed.
+                $status = 'unmatched';
+                $error = 'No matching order or donation.';
+            }
             $db->update('xf_targetcs_membership_event', [
                 'status' => $status,
                 'error' => $error,
@@ -383,17 +420,27 @@ class Membership
             ]);
 
             $db->commit();
+        }
+        catch (\Throwable $e)
+        {
+            $db->rollback();
+            throw $e;
+        }
 
+        // The review is already saved. A notification problem must not turn it into an error.
+        try
+        {
             $this->app->service('TargetCS\CommunityDonate:Notifier')->queue(
                 'membership_' . ($newStatus === self::FUL_APPROVED ? 'approved' : 'rejected'),
                 'membership',
                 (int)$orderId
             );
-            return true;
         }
         catch (\Throwable $e)
         {
-            throw $e;
+            \XF::logException($e, false, 'TargetCS membership notification: ');
         }
+
+        return true;
     }
 }

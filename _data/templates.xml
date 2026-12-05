@@ -102,7 +102,7 @@
     <div class="block-row block-row--separated">
      <div><strong>#{$d.donation_id} · {$d.username}</strong> — <strong>${$d.amount} USD</strong></div>
      <div class="formRow-explain">User ID: {$d.user_id} · <xf:date time="$d.created_date" /></div>
-     <xf:if is="$d.provider"><div class="formRow-explain">Gateway: {$d.provider} · Payment: <strong>{$d.payment_status}</strong></div></xf:if>
+     <xf:if is="$d.payment_status != 'none'"><div class="formRow-explain">Gateway: {$d.provider} · Payment: <strong>{$d.payment_status}</strong></div></xf:if>
      <xf:if is="$d.message"><div class="formRow-explain">Message: {$d.message}</div></xf:if>
      <div style="margin-top:8px">
       <xf:form action="{{ link('targetcs-donations/approve') }}" style="display:inline-block">
@@ -191,6 +191,7 @@
       </xf:if>
      </xf:formrow>
     </div>
+    <xf:if is="!$xf.visitor.user_id"><xf:captcharow /></xf:if>
     <xf:submitrow submit="Continue to payment" />
    </xf:form>
   </xf:if>

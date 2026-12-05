@@ -178,6 +178,7 @@ class Notifier
 
         return [
             'username' => 'TargetCS Payments',
+            'allowed_mentions' => ['parse' => []],
             'embeds' => [[
                 'title' => $title,
                 'color' => $colours[$outcome] ?? 3447003,

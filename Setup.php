@@ -130,6 +130,7 @@ class Setup extends AbstractSetup
                 $table->addColumn('provider', 'varchar', 20);
                 $table->addColumn('provider_order_id', 'varchar', 191)->setDefault('');
                 $table->addColumn('provider_txn_id', 'varchar', 191)->setDefault('');
+                $table->addColumn('ip_address', 'varchar', 45)->setDefault('');
                 $table->addColumn('payment_status', 'varchar', 20)->setDefault('pending');
                 $table->addColumn('fulfillment_status', 'varchar', 20)->setDefault('awaiting_approval');
                 $table->addColumn('admin_note', 'varchar', 500)->setDefault('');
@@ -146,7 +147,21 @@ class Setup extends AbstractSetup
                 $table->addKey('steam_id', 'steam_id');
                 $table->addKey('ign', 'ign');
                 $table->addKey('created_date', 'created');
+                $table->addKey(['ip_address', 'created_date'], 'ip_created');
             });
+        }
+        else
+        {
+            // Installs from 1.8.0 lack the rate-limit column.
+            $columns = $sm->getTableColumnDefinitions('xf_targetcs_membership_order');
+            if (!isset($columns['ip_address']))
+            {
+                $sm->alterTable('xf_targetcs_membership_order', function(Alter $t)
+                {
+                    $t->addColumn('ip_address', 'varchar', 45)->setDefault('');
+                    $t->addKey(['ip_address', 'created_date'], 'ip_created');
+                });
+            }
         }
 
         if (!$sm->tableExists('xf_targetcs_membership_event'))

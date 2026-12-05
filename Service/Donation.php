@@ -26,7 +26,7 @@ class Donation
      * Validates amount and message, then creates a pending donation with a private access token.
      * @return array ['donation' => row, 'access_token' => string]
      */
-    public function create($amount, $message, $publicName, $userId, $username)
+    public function create($amount, $message, $publicName, $userId, $username, $gatewayId = '')
     {
         $amount = round((float)$amount, 2);
         $minor = (int)round($amount * 100);
@@ -54,7 +54,7 @@ class Donation
             'public_name' => $publicName ? 1 : 0,
             'status' => 'pending',
             'payment_status' => 'pending',
-            'provider' => '',
+            'provider' => (string)$gatewayId,
             'provider_order_id' => '',
             'provider_txn_id' => '',
             'created_date' => time(),
@@ -82,6 +82,13 @@ class Donation
         ], 'donation_id = ?', $donation['donation_id']);
 
         return $checkout['redirect_url'];
+    }
+
+    public function markCheckoutFailed($donationId)
+    {
+        $this->app->db()->update('xf_targetcs_donation', [
+            'payment_status' => 'failed'
+        ], 'donation_id = ? AND payment_status = ?', [(int)$donationId, 'pending']);
     }
 
     public function findForCustomer($publicRef, $token)

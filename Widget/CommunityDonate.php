@@ -14,7 +14,7 @@ class CommunityDonate extends AbstractWidget
         $launch = max(0, (float)$this->app->options()->targetCsDonateLaunchAmount);
 
         $approved = (float)$db->fetchOne(
-            "SELECT COALESCE(SUM(amount), 0) FROM xf_targetcs_donation WHERE status = 'approved'"
+            "SELECT COALESCE(SUM(amount), 0) FROM xf_targetcs_donation WHERE status = 'approved' AND payment_status <> 'refunded'"
         );
         $raised = $launch + $approved;
 

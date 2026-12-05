@@ -78,7 +78,7 @@ class PayPal
 
         if ($res->getStatusCode() >= 300)
         {
-            throw new \RuntimeException('PayPal API error ' . $res->getStatusCode() . ' on ' . $path);
+            throw new \RuntimeException('PayPal API error ' . $res->getStatusCode() . ' on ' . $path, $res->getStatusCode());
         }
         return is_array($data) ? $data : [];
     }
