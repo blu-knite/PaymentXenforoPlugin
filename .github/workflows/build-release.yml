@@ -63,7 +63,7 @@ jobs:
 
           # The repository root is the add-on source directory.
           # Exclude repository-only files; retain add-on PHP, _data and other runtime files.
-          rsync -a "$SOURCE_DIR/" "$ADDON_DIR/" \
+          rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='build/' \
@@ -74,7 +74,8 @@ jobs:
             --exclude='LICENSE*' \
             --exclude='*.md' \
             --exclude='.gitignore' \
-            --exclude='.gitattributes'
+            --exclude='.gitattributes' \
+            "$SOURCE_DIR/" "$ADDON_DIR/"
 
           # Ensure the archive contains the required XenForo add-on files.
           test -f "$ADDON_DIR/addon.json"
