@@ -57,7 +57,7 @@ jobs:
           mkdir -p "$ADDON_DIR" "$DIST_DIR"
 
           # The repository root is the XenForo add-on source directory.
-          rsync -a "$SOURCE_DIR/" "$ADDON_DIR/" \
+          rsync -a \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='build/' \
@@ -68,7 +68,8 @@ jobs:
             --exclude='LICENSE*' \
             --exclude='*.md' \
             --exclude='.gitignore' \
-            --exclude='.gitattributes'
+            --exclude='.gitattributes' \
+            "$SOURCE_DIR/" "$ADDON_DIR/"
 
           test -f "$ADDON_DIR/addon.json"
           test -f "$ADDON_DIR/Setup.php"
