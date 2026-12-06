@@ -177,7 +177,7 @@ class Notifier
         }
 
         return [
-            'username' => 'TargetCS Payments',
+            'username' => 'PaymentSystem',
             'allowed_mentions' => ['parse' => []],
             'embeds' => [[
                 'title' => $title,

@@ -93,7 +93,7 @@
 .tcgProgress--page{margin:0 0 16px;height:8px}.tcgSupportCard{display:flex;gap:13px;padding:15px 16px;border-bottom:1px solid rgba(255,255,255,.06)}.tcgSupportCard:last-child{border-bottom:0}.tcgSupportAvatar{flex:0 0 38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,184,239,.12);color:#00b8ef;font-size:17px}.tcgSupportContent{min-width:0;flex:1}.tcgSupportTop{display:flex;justify-content:space-between;gap:12px}.tcgSupportTop>span{color:#00b8ef;font-weight:700}.tcgSupportBadge{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:10px;background:rgba(0,184,239,.12);color:#00b8ef;font-size:9px;font-weight:700;letter-spacing:.4px}.tcgSupportContent p{margin:7px 0 4px;color:@xf-textColorMuted}.tcgSupportContent small{color:@xf-textColorMuted}.tcgLaunchCard{background:rgba(0,184,239,.035)}
 @media(max-width:650px){.tcgSupportersHero{align-items:flex-start;flex-direction:column}.tcgSupportStats{grid-template-columns:1fr}.tcgSupportersHero .button{width:100%}}
 ]]></template>
- <template type="admin" title="targetcs_donate_admin_list" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:title>TargetCS Donations</xf:title>
+ <template type="admin" title="targetcs_donate_admin_list" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:title>PaymentSystem: Donations</xf:title>
 <div class="block"><div class="block-container">
  <div class="block-header">Pending donations</div>
  <div class="block-body">
@@ -139,8 +139,8 @@
   <xf:else /><div class="block-row">No donation history yet.</div></xf:if>
  </div>
 </div></div>]]></template>
- <template type="admin" title="widget_def_options_targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:formrow label="TargetCS Community Donate">
- This widget uses the global settings under Setup → Options → TargetCS Community Donate.
+ <template type="admin" title="widget_def_options_targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[<xf:formrow label="PaymentSystem">
+ This widget uses the global settings under Setup → Options → PaymentSystem.
 </xf:formrow>]]></template>
 
  <template type="public" title="targetcs_membership_form" version_id="1080000" version_string="1.8.0"><![CDATA[<xf:title>Membership</xf:title>

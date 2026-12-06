@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <phrases>
- <phrase title="option_group.targetCsDonate" version_id="1070170" version_string="1.7.1"><![CDATA[TargetCS Community Donate]]></phrase>
+ <phrase title="option_group.targetCsDonate" version_id="1070170" version_string="1.7.1"><![CDATA[PaymentSystem]]></phrase>
  <phrase title="option_group_description.targetCsDonate" version_id="1070170" version_string="1.7.1"><![CDATA[Configure the PayPal link, fundraising goal, launch support and Donator group. Payments are manually approved by an administrator.<br><br><a href="admin.php?targetcs-donations/" class="button button--primary">Manage Donations</a>]]></phrase>
 
  <phrase title="option.targetCsDonatePayPalLink" version_id="1070170" version_string="1.7.1"><![CDATA[PayPal donation link]]></phrase>
@@ -15,7 +15,7 @@
  <phrase title="option.targetCsDonateGroupId" version_id="1070170" version_string="1.7.1"><![CDATA[Donator secondary user group ID]]></phrase>
  <phrase title="option_explain.targetCsDonateGroupId" version_id="1070170" version_string="1.7.1"><![CDATA[Approved donors are automatically added to this XenForo secondary user group.]]></phrase>
 
-  <phrase title="widget_def.targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[TargetCS Community Donate]]></phrase>
+  <phrase title="widget_def.targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[PaymentSystem donation widget]]></phrase>
  <phrase title="widget_def_desc.targetcs_community_donate" version_id="1070170" version_string="1.7.1"><![CDATA[Donation progress, community launch support, latest approved supporters and donation buttons.]]></phrase>
 
  <phrase title="option.targetCsDonateWebhook" version_id="1070170" version_string="1.7.1"><![CDATA[Donation notification webhook]]></phrase>

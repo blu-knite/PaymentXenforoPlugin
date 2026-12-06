@@ -35,7 +35,7 @@ class Donate extends AbstractController
         $name = $donation['public_name'] ? $donation['username'] : 'Anonymous';
 
         $payload = [
-            'username' => 'TargetCS Donations',
+            'username' => 'PaymentSystem',
             'embeds' => [[
                 'title' => 'New donation awaiting approval',
                 'description' => 'A new donation request is waiting for staff verification.',
