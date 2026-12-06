@@ -1,0 +1,111 @@
+name: Build XenForo add-on release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Package TargetCS/CommunityDonate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+
+      - name: Set up PHP for validation
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Validate and package add-on
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ADDON_ID="TargetCS/CommunityDonate"
+          SOURCE_DIR="$GITHUB_WORKSPACE"
+          ADDON_DIR="$GITHUB_WORKSPACE/build/upload/src/addons/$ADDON_ID"
+          DIST_DIR="$GITHUB_WORKSPACE/dist"
+
+          if [[ ! -f "$SOURCE_DIR/addon.json" ]]; then
+            echo "::error::Expected addon.json in the repository root."
+            exit 1
+          fi
+
+          if [[ ! -f "$SOURCE_DIR/Setup.php" ]]; then
+            echo "::error::Expected Setup.php in the repository root."
+            exit 1
+          fi
+
+          # Validate the add-on manifest before creating the archive.
+          jq -e '
+            (.title | type == "string") and
+            (.version_string | type == "string") and
+            (.version_id | type == "number")
+          ' "$SOURCE_DIR/addon.json" >/dev/null
+
+          VERSION="$(jq -r '.version_string' "$SOURCE_DIR/addon.json")"
+          if [[ -z "$VERSION" || "$VERSION" == "null" ]]; then
+            echo "::error::addon.json has no valid version_string."
+            exit 1
+          fi
+
+          mkdir -p "$ADDON_DIR" "$DIST_DIR"
+
+          # The repository root is the add-on source directory.
+          # Exclude repository-only files; retain add-on PHP, _data and other runtime files.
+          rsync -a "$SOURCE_DIR/" "$ADDON_DIR/" \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='build/' \
+            --exclude='dist/' \
+            --exclude='tests/' \
+            --exclude='hashes.json' \
+            --exclude='README*' \
+            --exclude='LICENSE*' \
+            --exclude='*.md' \
+            --exclude='.gitignore' \
+            --exclude='.gitattributes'
+
+          # Ensure the archive contains the required XenForo add-on files.
+          test -f "$ADDON_DIR/addon.json"
+          test -f "$ADDON_DIR/Setup.php"
+          test -d "$ADDON_DIR/_data"
+
+          # Catch PHP syntax errors before publishing the ZIP.
+          while IFS= read -r -d '' file; do
+            php -l "$file"
+          done < <(find "$ADDON_DIR" -type f -name '*.php' -print0)
+
+          ZIP_NAME="TargetCS-CommunityDonate-$VERSION.zip"
+          (
+            cd "$GITHUB_WORKSPACE/build"
+            zip -qr "$DIST_DIR/$ZIP_NAME" upload
+          )
+
+          echo "zip_path=$DIST_DIR/$ZIP_NAME" >> "$GITHUB_OUTPUT"
+          echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ZIP as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TargetCS-CommunityDonate-${{ steps.package.outputs.version }}
+          path: ${{ steps.package.outputs.zip_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach ZIP to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.package.outputs.zip_path }}
