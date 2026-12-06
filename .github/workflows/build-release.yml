@@ -93,7 +93,7 @@ jobs:
                   hashes[key] = hashlib.sha256(path.read_bytes()).hexdigest()
 
           (addon_dir / "hashes.json").write_text(
-              json.dumps(hashes, indent=2) + "\\n",
+              json.dumps(hashes, indent=2) + "\n",
               encoding="utf-8"
           )
           PY
