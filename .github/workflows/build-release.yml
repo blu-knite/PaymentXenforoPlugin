@@ -75,6 +75,29 @@ jobs:
           test -f "$ADDON_DIR/Setup.php"
           test -d "$ADDON_DIR/_data"
 
+          # Regenerate XenForo's file-health hashes for the packaged add-on.
+          python3 - "$ADDON_DIR" <<'PY'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path, PurePosixPath
+
+          addon_dir = Path(sys.argv[1])
+          xenforo_prefix = PurePosixPath("src/addons/TargetCS/CommunityDonate")
+          hashes = {}
+
+          for path in sorted(addon_dir.rglob("*")):
+              if path.is_file() and path.name != "hashes.json":
+                  relative = PurePosixPath(path.relative_to(addon_dir).as_posix())
+                  key = (xenforo_prefix / relative).as_posix()
+                  hashes[key] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+          (addon_dir / "hashes.json").write_text(
+              json.dumps(hashes, indent=2) + "\\n",
+              encoding="utf-8"
+          )
+          PY
+
           while IFS= read -r -d '' file; do
             php -l "$file"
           done < <(find "$ADDON_DIR" -type f -name '*.php' -print0)
