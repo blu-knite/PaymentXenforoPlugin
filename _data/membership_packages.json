@@ -1,0 +1,92 @@
+{
+  "currency": "USD",
+  "packages": [
+    {
+      "id": "vip",
+      "name": "VIP",
+      "description": "VIP membership benefits",
+      "enabled": true,
+      "plans": [
+        {
+          "id": "vip_monthly",
+          "name": "Monthly",
+          "duration_days": 30,
+          "price": "1.00",
+          "enabled": true
+        },
+        {
+          "id": "vip_3months",
+          "name": "3 Months",
+          "duration_days": 90,
+          "price": "2.50",
+          "enabled": true
+        },
+        {
+          "id": "vip_lifetime",
+          "name": "Lifetime",
+          "duration_days": null,
+          "price": "10.00",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "vip_gold",
+      "name": "VIP Gold",
+      "description": "VIP Gold membership benefits",
+      "enabled": true,
+      "plans": [
+        {
+          "id": "vip_gold_monthly",
+          "name": "Monthly",
+          "duration_days": 30,
+          "price": "1.00",
+          "enabled": true
+        },
+        {
+          "id": "vip_gold_3months",
+          "name": "3 Months",
+          "duration_days": 90,
+          "price": "2.50",
+          "enabled": true
+        },
+        {
+          "id": "vip_gold_lifetime",
+          "name": "Lifetime",
+          "duration_days": null,
+          "price": "10.00",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "premium",
+      "name": "Premium",
+      "description": "Premium membership benefits",
+      "enabled": true,
+      "plans": [
+        {
+          "id": "premium_monthly",
+          "name": "Monthly",
+          "duration_days": 30,
+          "price": "1.00",
+          "enabled": true
+        },
+        {
+          "id": "premium_3months",
+          "name": "3 Months",
+          "duration_days": 90,
+          "price": "2.50",
+          "enabled": true
+        },
+        {
+          "id": "premium_lifetime",
+          "name": "Lifetime",
+          "duration_days": null,
+          "price": "10.00",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}

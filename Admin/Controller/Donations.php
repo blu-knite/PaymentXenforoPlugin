@@ -34,6 +34,13 @@ class Donations extends AbstractController
             return $this->redirect($this->buildLink('targetcs-donations'));
         }
 
+        // Gateway donations must be paid (verified by the provider) before approval.
+        // Legacy PayPal-link donations have no provider and keep the original manual check.
+        if (!in_array($row['payment_status'], ['none', 'paid'], true))
+        {
+            return $this->error('This donation has not been confirmed as paid by the payment provider yet.');
+        }
+
         $db->update('xf_targetcs_donation', [
             'status' => 'approved',
             'reviewed_date' => time(),

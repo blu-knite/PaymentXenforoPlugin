@@ -1,8 +1,8 @@
 {
-  "title": "TargetCS Community Donate",
-  "description": "Manual-approval PayPal-link donations with a XenForo widget, supporter wall, launch support and Donator group assignment.",
-  "version_id": 1070170,
-  "version_string": "1.7.1",
+  "title": "PaymentSystem",
+  "description": "Donations and membership purchases (PayPal and Stripe, USD) with webhook verification, admin approval, Discord notifications, a XenForo widget, supporter wall and Donator group assignment.",
+  "version_id": 1090200,
+  "version_string": "1.9.2",
   "dev": "TargetCS-Gaming.org",
   "dev_url": "https://targetcs-gaming.org/",
   "require": {

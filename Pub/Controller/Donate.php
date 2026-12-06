@@ -11,7 +11,7 @@ class Donate extends AbstractController
         $launch = max(0, (float)$this->options()->targetCsDonateLaunchAmount);
 
         $approved = (float)$this->app->db()->fetchOne(
-            "SELECT COALESCE(SUM(amount), 0) FROM xf_targetcs_donation WHERE status = 'approved'"
+            "SELECT COALESCE(SUM(amount), 0) FROM xf_targetcs_donation WHERE status = 'approved' AND payment_status <> 'refunded'"
         );
 
         $raised = $launch + $approved;
@@ -22,7 +22,6 @@ class Donate extends AbstractController
             'percent' => min(100, round(($raised / $goal) * 100, 1))
         ];
     }
-
 
     protected function sendDonationWebhook(array $donation)
     {
@@ -36,7 +35,7 @@ class Donate extends AbstractController
         $name = $donation['public_name'] ? $donation['username'] : 'Anonymous';
 
         $payload = [
-            'username' => 'TargetCS Donations',
+            'username' => 'PaymentSystem',
             'embeds' => [[
                 'title' => 'New donation awaiting approval',
                 'description' => 'A new donation request is waiting for staff verification.',
@@ -73,8 +72,13 @@ class Donate extends AbstractController
             return $this->redirect($this->buildLink('login'), 'Please log in before submitting a donation.');
         }
 
+        $gateways = $this->service('TargetCS\CommunityDonate:Membership')->configuredGateways();
+
         return $this->view('TargetCS\CommunityDonate:Donate', 'targetcs_donate_form', [
-            'stats' => $this->stats()
+            'stats' => $this->stats(),
+            'hasPaypal' => isset($gateways['paypal']),
+            'hasStripe' => isset($gateways['stripe']),
+            'submitLabel' => $gateways ? 'Continue to payment' : 'Continue to PayPal'
         ]);
     }
 
@@ -92,6 +96,13 @@ class Donate extends AbstractController
         $message = trim((string)$this->filter('message', 'str'));
         $publicName = $this->filter('public_name', 'bool');
 
+        $gateways = $this->service('TargetCS\CommunityDonate:Membership')->configuredGateways();
+        if ($gateways)
+        {
+            return $this->submitWithGateway($gateways, $amount, $message, $publicName);
+        }
+
+        // No gateway configured: original PayPal-link flow, unchanged.
         if ($amount < 1 || $amount > 500)
         {
             return $this->error('Donation amount must be between $1 and $500.');
@@ -130,12 +141,116 @@ class Donate extends AbstractController
         return $this->redirect($paypal);
     }
 
+    protected function submitWithGateway(array $gateways, $amount, $message, $publicName)
+    {
+        $visitor = \XF::visitor();
+        $choice = (string)$this->filter('gateway', 'str');
+        if (!isset($gateways[$choice]))
+        {
+            $choice = array_keys($gateways)[0];
+        }
+
+        $service = $this->service('TargetCS\CommunityDonate:Donation');
+
+        try
+        {
+            $created = $service->create($amount, $message, $publicName, $visitor->user_id, $visitor->username, $choice);
+        }
+        catch (\InvalidArgumentException $e)
+        {
+            return $this->error($e->getMessage());
+        }
+
+        $donation = $created['donation'];
+
+        try
+        {
+            $base = ['ref' => $donation['public_ref'], 'access' => $created['access_token']];
+            $returnUrl = $this->buildLink('canonical:community-donate/return', null, $base + ['gateway' => $choice]);
+            $cancelUrl = $this->buildLink('canonical:community-donate/cancel', null, $base);
+
+            $redirect = $service->startCheckout($donation, $gateways[$choice], $returnUrl, $cancelUrl);
+        }
+        catch (\Throwable $e)
+        {
+            $service->markCheckoutFailed($donation['donation_id']);
+            \XF::logException($e, false, 'TargetCS donation checkout: ');
+            return $this->error('We could not start the donation checkout. Please try again, or choose the other payment method.');
+        }
+
+        return $this->redirect($redirect);
+    }
+
+    public function actionReturn()
+    {
+        $ref = $this->filter('ref', 'str');
+        $access = $this->filter('access', 'str');
+        $gatewayId = $this->filter('gateway', 'str');
+
+        $service = $this->service('TargetCS\CommunityDonate:Donation');
+        $donation = $service->findForCustomer($ref, $access);
+        if (!$donation)
+        {
+            return $this->notFound();
+        }
+
+        try
+        {
+            if ($gatewayId === $donation['provider'])
+            {
+                $gateway = $this->service('TargetCS\CommunityDonate:Membership')->gateway($gatewayId);
+                $service->confirmReturn($donation, $gateway, [
+                    'token' => $this->filter('token', 'str'),
+                    'session_id' => $this->filter('session_id', 'str')
+                ]);
+            }
+        }
+        catch (\Throwable $e)
+        {
+            \XF::logException($e, false, 'TargetCS donation return: ');
+        }
+
+        return $this->redirect($this->buildLink('community-donate/status', null, [
+            'ref' => $donation['public_ref'],
+            'access' => $access
+        ]));
+    }
+
+    public function actionCancel()
+    {
+        return $this->redirect($this->buildLink('community-donate/status', null, [
+            'ref' => $this->filter('ref', 'str'),
+            'access' => $this->filter('access', 'str')
+        ]), 'Donation checkout was cancelled. No payment was taken.');
+    }
+
+    public function actionStatus()
+    {
+        $donation = $this->service('TargetCS\CommunityDonate:Donation')->findForCustomer(
+            $this->filter('ref', 'str'),
+            $this->filter('access', 'str')
+        );
+        if (!$donation)
+        {
+            return $this->notFound();
+        }
+
+        return $this->view('TargetCS\CommunityDonate:Donate', 'targetcs_donate_status', [
+            'donation' => [
+                'public_ref' => $donation['public_ref'],
+                'amount' => number_format((float)$donation['amount'], 2),
+                'payment_status' => $donation['payment_status'],
+                'status' => $donation['status']
+            ]
+        ]);
+    }
+
     public function actionSupporters()
     {
         $rows = $this->app->db()->fetchAll(
             "SELECT donation_id, user_id, username, amount, message, public_name, reviewed_date
              FROM xf_targetcs_donation
-             WHERE status = 'approved'
+             WHERE status = 'approved' AND payment_status <> 'refunded'
              ORDER BY reviewed_date DESC, donation_id DESC"
         );
 
